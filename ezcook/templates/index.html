@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EZCook — Cook Smart, Eat Better</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #faf7f2;
+            --surface: #ffffff;
+            --card: #fffef9;
+            --border: #e8e0d0;
+            --border2: #f0e8d8;
+            --text: #1c1710;
+            --muted: #9c8e78;
+            --accent: #c8521a;
+            --accent2: #2a6b3c;
+            --accent3: #b8860b;
+            --soft: #f5ede0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(200, 82, 26, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 82, 26, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .blob { position: fixed; border-radius: 50%; filter: blur(100px); opacity: 0.18; z-index: 0; pointer-events: none; }
+        .blob1 { width: 500px; height: 500px; background: #f0a060; top: -150px; right: -100px; animation: blobdrift 12s ease-in-out infinite alternate; }
+        .blob2 { width: 400px; height: 400px; background: #80c080; bottom: -100px; left: -80px; animation: blobdrift 15s ease-in-out infinite alternate-reverse; }
+
+        @keyframes blobdrift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(30px,20px) scale(1.08); } }
+        @keyframes fadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.2 } }
+        @keyframes bounce { 0%,80%,100% { transform:scale(0.8); opacity:0.5 } 40% { transform:scale(1.2); opacity:1 } }
+
+        .wrapper { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 56px 24px 100px; }
+
+        /* ── Header ── */
+        header { margin-bottom: 48px; }
+        .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+        .logo-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: linear-gradient(135deg, #c8521a, #e07830);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 8px 24px rgba(200,82,26,0.25);
+            animation: fadeDown 0.5s ease both;
+        }
+        .header-text { animation: fadeDown 0.5s ease 0.1s both; }
+        h1 { font-family: 'Fraunces', serif; font-size: clamp(2.4rem,6vw,3.6rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+        h1 span { color: var(--accent); }
+        .tagline { margin-top: 6px; color: var(--muted); font-size: 0.9rem; font-weight: 300; }
+        .powered-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #fff8f0; border: 1px solid #f0d8c0; border-radius: 100px;
+            padding: 4px 12px; font-size: 10px; font-weight: 500; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--accent); margin-top: 10px;
+            animation: fadeDown 0.5s ease 0.2s both;
+        }
+        .powered-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+
+        /* ── Pipeline badges ── */
+        .pipeline-row {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+            animation: fadeDown 0.5s ease 0.3s both;
+        }
+        .pipeline-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #fff; border: 1px solid var(--border2); border-radius: 8px;
+            padding: 5px 11px; font-size: 0.72rem; font-weight: 500; color: var(--muted);
+        }
+        .pipeline-badge .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+        .m1 { background: #e07830; }
+        .m2 { background: #2a6b3c; }
+        .m3 { background: #5a3a8a; }
+        .mrag { background: #1a60a0; }
+
+        /* ── Panel ── */
+        .panel {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 24px; padding: 28px; margin-bottom: 24px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+            animation: fadeUp 0.6s ease 0.4s both;
+        }
+        .panel-label {
+            font-size: 10px; font-weight: 600; letter-spacing: 0.16em;
+            text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .panel-label::before { content:''; display:block; width:3px; height:12px; background:var(--accent); border-radius:2px; }
+
+        /* tag input */
+        .tag-input-row { display: flex; gap: 10px; margin-bottom: 14px; }
+        .tag-input-row input {
+            flex: 1; background: var(--soft); border: 1px solid var(--border2);
+            border-radius: 12px; padding: 12px 16px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .tag-input-row input:focus { border-color: rgba(200,82,26,0.4); box-shadow: 0 0 0 3px rgba(200,82,26,0.08); background:#fff; }
+        .tag-input-row input::placeholder { color: var(--muted); }
+        .add-btn {
+            background: var(--accent); border: none; border-radius: 12px;
+            color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+            padding: 12px 20px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; white-space: nowrap;
+        }
+        .add-btn:hover { transform: scale(1.04); box-shadow: 0 6px 18px rgba(200,82,26,0.3); }
+
+        /* tags */
+        .tags-area { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+        .tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--soft); border: 1px solid #e8d8c8;
+            border-radius: 100px; padding: 6px 14px; font-size: 0.82rem; color: var(--text);
+            animation: popIn 0.2s ease both;
+        }
+        .tag-remove { background:none; border:none; cursor:pointer; color:var(--muted); font-size:0.9rem; padding:0; transition:color 0.15s; }
+        .tag-remove:hover { color:var(--accent); }
+        .empty-tags { color:var(--muted); font-size:0.82rem; font-style:italic; padding:4px 0; }
+
+        /* suggestions */
+        .suggestions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .sug-label { font-size: 0.75rem; color: var(--muted); margin-right: 2px; }
+        .sug-chip {
+            background: transparent; border: 1px dashed var(--border); border-radius: 100px;
+            padding: 4px 12px; font-size: 0.75rem; color: var(--muted); cursor: pointer; transition: all 0.15s;
+        }
+        .sug-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,82,26,0.05); }
+
+        /* options */
+        .options-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border2); }
+        .option-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+        .option-group label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+        .option-group select {
+            background: var(--soft); border: 1px solid var(--border2); border-radius: 10px;
+            padding: 9px 12px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--text);
+            outline: none; cursor: pointer; transition: border-color 0.2s;
+        }
+        .option-group select:focus { border-color: rgba(200,82,26,0.4); }
+
+        /* find button */
+        .find-btn {
+            width: 100%; margin-top: 20px;
+            background: linear-gradient(135deg, #c8521a, #e07020);
+            border: none; border-radius: 16px; color: #fff;
+            font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+            padding: 16px; cursor: pointer; letter-spacing: 0.02em;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            box-shadow: 0 8px 28px rgba(200,82,26,0.3);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .find-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(200,82,26,0.35); }
+        .find-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* loading */
+        #loading { display: none; text-align: center; padding: 48px 0; }
+        #loading.show { display: block; animation: fadeUp 0.4s ease both; }
+        .loader-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; }
+        .loader-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: bounce 1.2s ease-in-out infinite; }
+        .loader-dot:nth-child(2) { animation-delay: 0.2s; background: #e07830; }
+        .loader-dot:nth-child(3) { animation-delay: 0.4s; background: var(--accent3); }
+        .loader-stages { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 10px; }
+        .loader-stage { font-size: 0.78rem; color: var(--muted); font-style: italic; transition: color 0.3s; }
+        .loader-stage.active { color: var(--accent); font-weight: 500; font-style: normal; }
+
+        /* error */
+        #error { display:none; margin-bottom:20px; background:#fff5f5; border:1px solid #f0c0c0; border-radius:14px; padding:14px 18px; color:#c04040; font-size:0.85rem; }
+        #error.show { display:block; animation:fadeUp 0.3s ease both; }
+
+        /* results */
+        #results { display: none; }
+        #results.show { display: block; animation: fadeUp 0.5s ease both; }
+        .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .results-title { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 600; }
+        .results-count { font-size: 0.8rem; color: var(--muted); background: var(--soft); border-radius: 100px; padding: 4px 12px; }
+
+        /* pipeline info bar */
+        .pipeline-info {
+            background: #fff; border: 1px solid var(--border2); border-radius: 14px;
+            padding: 12px 18px; margin-bottom: 20px;
+            display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+        }
+        .pipeline-info-item { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+        .pipeline-info-item strong { color: var(--text); }
+
+        /* ingredient profile panel */
+        .profile-panel {
+            background: #fffbf5; border: 1px solid #f0e0c0; border-radius: 14px;
+            padding: 14px 18px; margin-bottom: 20px; font-size: 0.8rem;
+        }
+        .profile-panel-title { font-weight: 600; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+        .profile-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 5px; }
+        .profile-label { color: var(--muted); min-width: 120px; }
+        .profile-chip { background: var(--soft); border: 1px solid var(--border2); border-radius: 100px; padding: 2px 9px; font-size: 0.72rem; color: var(--text); }
+
+        /* recipe cards */
+        .recipes-grid { display: flex; flex-direction: column; gap: 20px; }
+        .recipe-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+            overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            opacity: 0; animation: fadeUp 0.5s ease forwards;
+        }
+        .recipe-card:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0,0,0,0.08); }
+        .recipe-card-top { padding: 22px 24px 18px; border-bottom: 1px solid var(--border2); display: flex; gap: 16px; align-items: flex-start; }
+        .recipe-emoji { font-size: 2.2rem; flex-shrink: 0; width: 52px; height: 52px; background: var(--soft); border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+        .recipe-meta { flex: 1; }
+        .recipe-name { font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 3px; line-height: 1.2; }
+        .dish-category { font-size: 0.72rem; color: var(--accent); font-weight: 500; margin-bottom: 4px; }
+        .recipe-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; font-weight: 300; }
+        .recipe-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .badge { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 6px; padding: 3px 8px; }
+        .badge-time { background: #fff8e8; color: #9a6800; border: 1px solid #f0e0a0; }
+        .badge-diff { background: #f0fff4; color: #2a6b3c; border: 1px solid #b0dfc0; }
+        .badge-cals { background: #fff0ee; color: #c8521a; border: 1px solid #f0c0b0; }
+        .dietary-flags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+        .dietary-flag { background: #f0fff8; border: 1px solid #a0dfc0; border-radius: 100px; padding: 2px 9px; font-size: 0.68rem; font-weight: 500; color: #1a6b40; }
+
+        .recipe-card-body { padding: 20px 24px; }
+        .section-title {
+            font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 10px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .section-title::before { content:''; display:block; width:3px; height:10px; border-radius:2px; }
+        .section-title.ing::before { background: var(--accent); }
+        .section-title.steps::before { background: var(--accent2); }
+        .section-title.tip::before { background: var(--accent3); }
+        .section-title.nutrition::before { background: #5a3a8a; }
+
+        .ingredients-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+        .ing-pill { background: var(--soft); border: 1px solid var(--border2); border-radius: 100px; padding: 4px 12px; font-size: 0.78rem; color: var(--text); }
+        .ing-pill.have { background: #f0fff4; border-color: #b0dfc0; color: #2a6b3c; }
+
+        /* macro row */
+        .macro-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .macro-item { flex: 1; background: #f8f4ff; border: 1px solid #e0d8f0; border-radius: 10px; padding: 10px 8px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
+        .macro-val { font-family: 'Fraunces', serif; font-size: 0.95rem; font-weight: 600; color: #5a3a8a; }
+        .macro-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9070b0; }
+
+        .steps-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .step-row { display: flex; gap: 12px; align-items: flex-start; }
+        .step-num { width: 24px; height: 24px; border-radius: 8px; background: var(--soft); border: 1px solid var(--border2); font-size: 0.72rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+        .step-text { font-size: 0.85rem; line-height: 1.55; color: var(--text); flex: 1; }
+
+        .tip-box { background: #fffbf0; border: 1px solid #f0e8c0; border-radius: 12px; padding: 12px 16px; font-size: 0.82rem; color: #7a6020; line-height: 1.5; font-style: italic; margin-bottom: 10px; }
+        .substitution-box { background: #f0f8ff; border: 1px solid #c0d8f0; border-radius: 12px; padding: 11px 16px; font-size: 0.82rem; color: #2060a0; line-height: 1.5; }
+
+        .reset-btn { display: block; margin: 24px auto 0; background: transparent; border: 1px solid var(--border); border-radius: 12px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; padding: 10px 24px; cursor: pointer; transition: all 0.2s; }
+        .reset-btn:hover { border-color: #ccc; color: var(--text); }
+    </style>
+</head>
+
+<body>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <div class="wrapper">
+        <!-- Header -->
+        <header>
+            <div class="header-top">
+                <div class="logo-icon">🍳</div>
+                <div class="header-text">
+                    <h1>EZ<span>Cook</span></h1>
+                    <p class="tagline">Cook Smart, Eat Better — AI-powered recipe generation</p>
+                </div>
+            </div>
+            <div class="powered-badge"><span class="powered-dot"></span> Powered by Groq · LLaMA 3 · RAG · Agentic AI</div>
+            <div class="pipeline-row">
+                <div class="pipeline-badge"><span class="badge-dot m1"></span> Module 1: Ingredient Analyzer</div>
+                <div class="pipeline-badge"><span class="badge-dot mrag"></span> RAG: ChromaDB Retrieval</div>
+                <div class="pipeline-badge"><span class="badge-dot m2"></span> Module 2: Recipe Generator</div>
+                <div class="pipeline-badge"><span class="badge-dot m3"></span> Module 3: Nutrition Agent</div>
+            </div>
+        </header>
+
+        <div id="error"></div>
+
+        <!-- Input Panel -->
+        <div class="panel" id="inputPanel">
+            <div class="panel-label">Your Ingredients</div>
+
+            <div class="tag-input-row">
+                <input type="text" id="ingInput" placeholder="Type an ingredient and press Enter or Add…" maxlength="60" />
+                <button class="add-btn" onclick="addIngredient()">+ Add</button>
+            </div>
+
+            <div class="tags-area" id="tagsArea">
+                <span class="empty-tags" id="emptyMsg">No ingredients added yet…</span>
+            </div>
+
+            <div class="suggestions">
+                <span class="sug-label">Quick add:</span>
+                <span class="sug-chip" onclick="quickAdd('Eggs')">🥚 Eggs</span>
+                <span class="sug-chip" onclick="quickAdd('Chicken')">🍗 Chicken</span>
+                <span class="sug-chip" onclick="quickAdd('Rice')">🍚 Rice</span>
+                <span class="sug-chip" onclick="quickAdd('Onion')">🧅 Onion</span>
+                <span class="sug-chip" onclick="quickAdd('Tomato')">🍅 Tomato</span>
+                <span class="sug-chip" onclick="quickAdd('Garlic')">🧄 Garlic</span>
+                <span class="sug-chip" onclick="quickAdd('Pasta')">🍝 Pasta</span>
+                <span class="sug-chip" onclick="quickAdd('Potato')">🥔 Potato</span>
+                <span class="sug-chip" onclick="quickAdd('Cheese')">🧀 Cheese</span>
+                <span class="sug-chip" onclick="quickAdd('Spinach')">🥬 Spinach</span>
+                <span class="sug-chip" onclick="quickAdd('Paneer')">🧆 Paneer</span>
+                <span class="sug-chip" onclick="quickAdd('Lentils')">🫘 Lentils</span>
+            </div>
+
+            <div class="options-row">
+                <div class="option-group">
+                    <label>Cuisine</label>
+                    <select id="cuisine">
+                        <option value="any">Any cuisine</option>
+                        <option value="Indian">Indian</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="Mediterranean">Mediterranean</option>
+                        <option value="American">American</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="French">French</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label>Difficulty</label>
+                    <select id="difficulty">
+                        <option value="any">Any level</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label>Meal Type</label>
+                    <select id="mealtype">
+                        <option value="any">Any meal</option>
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                        <option value="Snack">Snack</option>
+                        <option value="Dessert">Dessert</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="find-btn" id="findBtn" onclick="findRecipes()">
+                <span>🔍</span> Find Recipes with EZCook
+            </button>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading">
+            <div class="loader-wrap">
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+            </div>
+            <div class="loader-stages">
+                <div class="loader-stage" id="stage1">🔬 Module 1: Analyzing your ingredients...</div>
+                <div class="loader-stage" id="stage2">🗄️ RAG: Retrieving from recipe knowledge base...</div>
+                <div class="loader-stage" id="stage3">👨‍🍳 Module 2: Generating personalized recipes...</div>
+                <div class="loader-stage" id="stage4">🥗 Module 3: Enriching with nutrition & chef tips...</div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results">
+            <div class="results-header">
+                <div class="results-title">🍽️ Your Recipes</div>
+                <div class="results-count" id="resultsCount"></div>
+            </div>
+            <div class="pipeline-info" id="pipelineInfo"></div>
+            <div class="profile-panel" id="profilePanel"></div>
+            <div class="recipes-grid" id="recipesGrid"></div>
+            <button class="reset-btn" onclick="resetAll()">↩ Search again</button>
+        </div>
+    </div>
+
+    <script>
+        let ingredients = [];
+        const $ = id => document.getElementById(id);
+
+        $('ingInput').addEventListener('keydown', e => { if (e.key === 'Enter') addIngredient(); });
+
+        function addIngredient() {
+            const val = $('ingInput').value.trim();
+            if (!val) return;
+            if (ingredients.map(i => i.toLowerCase()).includes(val.toLowerCase())) { $('ingInput').value=''; return; }
+            ingredients.push(val);
+            $('ingInput').value = '';
+            renderTags();
+        }
+
+        function quickAdd(ing) {
+            if (ingredients.map(i => i.toLowerCase()).includes(ing.toLowerCase())) return;
+            ingredients.push(ing);
+            renderTags();
+        }
+
+        function removeIngredient(idx) { ingredients.splice(idx, 1); renderTags(); }
+
+        function renderTags() {
+            const area = $('tagsArea');
+            area.innerHTML = '';
+            if (ingredients.length === 0) {
+                area.innerHTML = '<span class="empty-tags">No ingredients added yet…</span>';
+                return;
+            }
+            ingredients.forEach((ing, i) => {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.innerHTML = `${esc(ing)} <button class="tag-remove" onclick="removeIngredient(${i})">✕</button>`;
+                area.appendChild(tag);
+            });
+        }
+
+        // Animated loading stage cycling
+        let stageInterval = null;
+        function startLoadingAnimation() {
+            const stages = ['stage1','stage2','stage3','stage4'];
+            let current = 0;
+            stages.forEach(s => $(s).classList.remove('active'));
+            $(stages[0]).classList.add('active');
+            stageInterval = setInterval(() => {
+                $(stages[current]).classList.remove('active');
+                current = (current + 1) % stages.length;
+                $(stages[current]).classList.add('active');
+            }, 2500);
+        }
+        function stopLoadingAnimation() {
+            if (stageInterval) { clearInterval(stageInterval); stageInterval = null; }
+            ['stage1','stage2','stage3','stage4'].forEach(s => $(s).classList.remove('active'));
+        }
+
+        async function findRecipes() {
+            if (ingredients.length === 0) { showError("Please add at least one ingredient first!"); return; }
+
+            $('findBtn').disabled = true;
+            $('error').classList.remove('show');
+            $('results').classList.remove('show');
+            $('loading').classList.add('show');
+            startLoadingAnimation();
+
+            const filters = {
+                cuisine: $('cuisine').value,
+                difficulty: $('difficulty').value,
+                meal_type: $('mealtype').value
+            };
+
+            try {
+                const res = await fetch("/api/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ingredients, filters })
+                });
+
+                const data = await res.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || "Unknown server error.");
+                }
+
+                renderResults(data);
+
+            } catch (err) {
+                showError("Something went wrong: " + err.message);
+            } finally {
+                $('loading').classList.remove('show');
+                stopLoadingAnimation();
+                $('findBtn').disabled = false;
+            }
+        }
+
+        function renderResults(data) {
+            const { recipes, ingredient_profile, rag_contexts_used, pipeline_modules_run } = data;
+
+            // Pipeline info bar
+            $('pipelineInfo').innerHTML = `
+                <div class="pipeline-info-item">🔬 <strong>Module 1</strong> Ingredient Analyzer</div>
+                <div class="pipeline-info-item">🗄️ <strong>RAG</strong> ${rag_contexts_used} contexts retrieved</div>
+                <div class="pipeline-info-item">👨‍🍳 <strong>Module 2</strong> Recipe Generator</div>
+                <div class="pipeline-info-item">🥗 <strong>Module 3</strong> Nutrition Agent</div>
+            `;
+
+            // Ingredient profile panel
+            const profile = ingredient_profile || {};
+            $('profilePanel').innerHTML = `
+                <div class="profile-panel-title">📊 Module 1 — Ingredient Profile</div>
+                <div class="profile-row">
+                    <span class="profile-label">Dish Categories:</span>
+                    ${(profile.dish_categories || []).map(c => `<span class="profile-chip">${esc(c)}</span>`).join('') || '—'}
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Cuisine Affinity:</span>
+                    <span class="profile-chip">${esc(profile.cuisine_affinity || '—')}</span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Dietary Flags:</span>
+                    ${(profile.dietary_flags || []).map(f => `<span class="profile-chip">${esc(f)}</span>`).join('') || '<span class="profile-chip">None detected</span>'}
+                </div>
+                ${profile.missing_key_ingredients?.length ? `
+                <div class="profile-row">
+                    <span class="profile-label">Suggested Additions:</span>
+                    ${profile.missing_key_ingredients.map(i => `<span class="profile-chip">+ ${esc(i)}</span>`).join('')}
+                </div>` : ''}
+            `;
+
+            // Recipes
+            const grid = $('recipesGrid');
+            grid.innerHTML = '';
+            $('resultsCount').textContent = `${recipes.length} recipes found`;
+            const ingLower = ingredients.map(i => i.toLowerCase());
+
+            recipes.forEach((r, i) => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.style.animationDelay = `${i * 0.12}s`;
+
+                const allIngs = [...(r.ingredients_used || []), ...(r.extra_ingredients || [])];
+                const ingPills = allIngs.map(ing => {
+                    const have = ingLower.some(h => ing.toLowerCase().includes(h) || h.includes(ing.toLowerCase()));
+                    return `<span class="ing-pill ${have?'have':''}">${have?'✓ ':''}${esc(ing)}</span>`;
+                }).join('');
+
+                const flagPills = (r.dietary_flags || []).map(f => `<span class="dietary-flag">${esc(f)}</span>`).join('');
+
+                const steps = (r.steps || []).map((s, si) =>
+                    `<div class="step-row"><div class="step-num">${si+1}</div><div class="step-text">${esc(s)}</div></div>`
+                ).join('');
+
+                const macroRow = (r.protein || r.carbs || r.fat) ? `
+                <div class="section-title nutrition">Nutrition (per serving)</div>
+                <div class="macro-row">
+                  <div class="macro-item"><span class="macro-val">${esc(r.calories||'—')}</span><span class="macro-label">Calories</span></div>
+                  <div class="macro-item"><span class="macro-val">${esc(r.protein||'—')}</span><span class="macro-label">Protein</span></div>
+                  <div class="macro-item"><span class="macro-val">${esc(r.carbs||'—')}</span><span class="macro-label">Carbs</span></div>
+                  <div class="macro-item"><span class="macro-val">${esc(r.fat||'—')}</span><span class="macro-label">Fat</span></div>
+                </div>` : '';
+
+                card.innerHTML = `
+                <div class="recipe-card-top">
+                  <div class="recipe-emoji">${r.emoji||'🍽️'}</div>
+                  <div class="recipe-meta">
+                    <div class="recipe-name">${esc(r.name)}</div>
+                    ${r.dish_category ? `<div class="dish-category">📂 ${esc(r.dish_category)} · ${esc(r.cuisine||'')}</div>` : ''}
+                    <div class="recipe-desc">${esc(r.description)}</div>
+                    <div class="recipe-badges">
+                      <span class="badge badge-time">⏱ ${esc(r.time)}</span>
+                      <span class="badge badge-diff">◈ ${esc(r.difficulty)}</span>
+                    </div>
+                    ${flagPills ? `<div class="dietary-flags">${flagPills}</div>` : ''}
+                  </div>
+                </div>
+                <div class="recipe-card-body">
+                  <div class="section-title ing">Ingredients</div>
+                  <div class="ingredients-list">${ingPills}</div>
+                  <div class="section-title steps">Steps</div>
+                  <div class="steps-list">${steps}</div>
+                  ${macroRow}
+                  ${r.tip ? `<div class="section-title tip">Chef's Tip</div><div class="tip-box">💡 ${esc(r.tip)}</div>` : ''}
+                  ${r.substitution ? `<div class="substitution-box">🔄 <strong>Substitution:</strong> ${esc(r.substitution)}</div>` : ''}
+                </div>`;
+
+                grid.appendChild(card);
+            });
+
+            $('results').classList.add('show');
+            setTimeout(() => $('results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+
+        function resetAll() {
+            $('results').classList.remove('show');
+            $('error').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showError(msg) { const el=$('error'); el.textContent=msg; el.classList.add('show'); }
+
+        function esc(str) {
+            return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+    </script>
+</body>
+</html>
